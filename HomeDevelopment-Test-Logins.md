@@ -1,6 +1,8 @@
 > **Development/test accounts only.** This file documents fictional accounts created by the WayAlong development seeders. Do **not** add real user passwords, production credentials, `.env` secrets, or private reset/invitation links to Git.
 >
 > **Current architecture:** One central WayAlong identity and password per person, with independent organization memberships. Organization-specific login URLs select the organization; access is governed by that organization's active status and the user's membership. Facility assignments and roles determine the facilities each user can access. **Facility-specific demo accounts are central identities, not separate facility login systems.**
+>
+> **Development display-name convention:** Seeded accounts use a business/facility identifier as the first-name portion and the primary test role as the last-name portion—for example, `BlueRidgeTreatment Owner`. These names are for **test account identification only**; effective authorization always comes from the current organization membership, facility assignments, roles, and applicable permissions, **not** from the displayed name. Changing a display name does not change a user's role.
 
 ## Local application
 
@@ -18,9 +20,9 @@ The default can be overridden using `WAYALONG_SEED_PASSWORD` in the local `.env`
 
 Login: http://127.0.0.1:8000/login
 
-| Role | Email | Password |
-| --- | --- | --- |
-| Platform Administrator | `dev.platform.admin@wayalong.test` | Development default (above), unless changed |
+| Role | Display name | Email | Password |
+| --- | --- | --- | --- |
+| Platform Administrator | WayAlong PlatformAdmin | `dev.platform.admin@wayalong.test` | Development default (above), unless changed |
 
 Platform administrators manage organizations across WayAlong. They do not need membership in a customer organization. Organization Management: http://127.0.0.1:8000/platform/organizations
 
@@ -28,13 +30,13 @@ Platform administrators manage organizations across WayAlong. They do not need m
 
 Login: http://127.0.0.1:8000/login/valley-youth-services
 
-| Role / test scenario | Email | Password |
-| --- | --- | --- |
-| Organization Owner | `dev.valley.owner@wayalong.test` | Development default (above), unless changed |
-| Organization Administrator | `dev.valley.admin@wayalong.test` | Development default (above), unless changed |
-| Clinician | `dev.valley.clinician@wayalong.test` | Development default (above), unless changed |
-| Staff | `dev.valley.staff@wayalong.test` | Development default (above), unless changed |
-| Inactive user | `dev.valley.inactive@wayalong.test` | Development default (above), unless changed; access is intentionally restricted |
+| Role / test scenario | Display name | Email | Password |
+| --- | --- | --- | --- |
+| Organization Owner | ValleyYouthServices Owner | `dev.valley.owner@wayalong.test` | Development default (above), unless changed |
+| Organization Administrator | ValleyYouthServices Admin | `dev.valley.admin@wayalong.test` | Development default (above), unless changed |
+| Clinician | ValleyYouthServices Clinician | `dev.valley.clinician@wayalong.test` | Development default (above), unless changed |
+| Staff | ValleyYouthServices Staff | `dev.valley.staff@wayalong.test` | Development default (above), unless changed |
+| Inactive user | ValleyYouthServices InactiveStaff | `dev.valley.inactive@wayalong.test` | Development default (above), unless changed; access is intentionally restricted |
 
 ## Blue Ridge Behavioral Health
 
@@ -42,28 +44,28 @@ Login: http://127.0.0.1:8000/login/valley-youth-services
 
 ### Organization-level and existing clinical accounts
 
-| Role | Email | Password |
-| --- | --- | --- |
-| Organization Owner | `dev.ridge.owner@wayalong.test` | Development default (above), unless changed |
-| Clinician — Blue Ridge Treatment Center | `dev.ridge.clinician@wayalong.test` | Development default (above), unless changed |
+| Role | Display name | Email | Password |
+| --- | --- | --- | --- |
+| Organization Owner | BlueRidge Owner | `dev.ridge.owner@wayalong.test` | Development default (above), unless changed |
+| Clinician — Blue Ridge Treatment Center | BlueRidgeTreatment Clinician | `dev.ridge.clinician@wayalong.test` | Development default (above), unless changed |
 
 The Organization Owner can manage both Blue Ridge facilities and access ordinary treatment records within the organization, subject to special record-level restrictions. The existing clinician demo account is used for assigned-client clinical workflow tests.
 
 ### Blue Ridge Treatment Center — facility demo accounts
 
-| Facility role | Email | Password |
-| --- | --- | --- |
-| Facility Owner | `dev.ridge.treatment.owner@wayalong.test` | Development default (above), unless changed |
-| Facility Administrator | `dev.ridge.treatment.admin@wayalong.test` | Development default (above), unless changed |
+| Facility role | Display name | Email | Password |
+| --- | --- | --- | --- |
+| Facility Owner | BlueRidgeTreatment Owner | `dev.ridge.treatment.owner@wayalong.test` | Development default (above), unless changed |
+| Facility Administrator | BlueRidgeTreatment Admin | `dev.ridge.treatment.admin@wayalong.test` | Development default (above), unless changed |
 
 ### Northern Virginia Counseling Center — facility demo accounts
 
-| Facility role | Email | Password |
-| --- | --- | --- |
-| Facility Owner | `dev.ridge.nova.owner@wayalong.test` | Development default (above), unless changed |
-| Facility Administrator | `dev.ridge.nova.admin@wayalong.test` | Development default (above), unless changed |
+| Facility role | Display name | Email | Password |
+| --- | --- | --- | --- |
+| Facility Owner | NorthernVirginiaCounseling Owner | `dev.ridge.nova.owner@wayalong.test` | Development default (above), unless changed |
+| Facility Administrator | NorthernVirginiaCounseling Admin | `dev.ridge.nova.admin@wayalong.test` | Development default (above), unless changed |
 
-**Facility role behavior:** Facility Owners can administer their own facility and access ordinary treatment information within that facility, subject to applicable confidentiality restrictions. Facility Administrators can manage facility logistics but do **not** receive treatment access solely through the Admin role. These facility-scoped accounts should not automatically access the other Blue Ridge facility.
+**Facility role behavior:** Facility Owners can administer their own facility and access ordinary treatment information within that facility, subject to applicable confidentiality restrictions. Facility Administrators can manage facility logistics but do **not** receive treatment access solely through the Admin role. These facility-scoped accounts should not automatically access the other Blue Ridge facility. Facility Admins cannot appoint Facility Owners; appropriately authorized Owners can do so within their scope. Ordinary Staff cannot manage staff roles or permissions.
 
 **Seeder:** `BlueRidgeFacilityAccountsSeeder` creates or verifies these four facility-specific development identities and assignments. Run it in a local/testing environment after installing its seeder package:
 
@@ -81,36 +83,55 @@ php artisan test tests/Feature/Seeders/BlueRidgeFacilityAccountsSeederTest.php
 
 **Note:** This document records what the development seeders are configured to create. It cannot confirm whether the accounts currently exist in your local database until you run the seeder or inspect your local records.
 
+## Apply development display-name updates
+
+After installing the development display-name seeder, use this command to update the **names of existing demo accounts** without intentionally changing their emails, passwords, organization memberships, facility assignments, or permissions:
+
+```powershell
+php artisan db:seed --class=DevelopmentAccountNamesSeeder
+```
+
+This is a display-name update, **not** a role reassignment. It is intended for local/test data, not real user accounts. The original development seeders were also updated to use these display names for future seeded accounts.
+
+**Display-name seeder test:**
+
+```powershell
+php artisan test tests/Feature/Seeders/DevelopmentAccountNamesSeederTest.php
+```
+
+If you change a demo account's role during manual testing, the display name may no longer describe its actual permissions. Check the account's organization membership and facility roles for authoritative access information. Re-run the naming seeder only when you want to restore these predefined development labels.
+
 ## Community Recovery Network
 
 Login: http://127.0.0.1:8000/login/community-recovery-network
 
-| Role | Email | Password |
-| --- | --- | --- |
-| Organization Owner | `dev.community.owner@wayalong.test` | Development default (above), unless changed |
+| Role | Display name | Email | Password |
+| --- | --- | --- | --- |
+| Organization Owner | CommunityRecoveryNetwork Owner | `dev.community.owner@wayalong.test` | Development default (above), unless changed |
 
 **Scenario note:** Community Recovery Network was seeded as **inactive** to test organization access restrictions. A platform administrator may activate it in Organization Management for testing and deactivate it afterward. Its current status depends on changes made in the development database.
 
 ## Legacy account (if present)
 
-| Description | Email | Password |
-| --- | --- | --- |
-| Older development owner | `dev.owner@wayalong.test` | Existing password unknown; older seeding may have preserved it |
+| Description | Display name | Email | Password |
+| --- | --- | --- | --- |
+| Older development owner | Not standardized by the display-name update | `dev.owner@wayalong.test` | Existing password unknown; older seeding may have preserved it |
 
 This older account may remain from earlier versions of the development data. Prefer the organization-specific accounts listed above when testing the current architecture.
 
 ## Quick test sequence
 
-1. Sign in as the **Platform Administrator** and review Organization Management.
-2. Sign out and sign in as the **Valley Owner**; check Valley-only user, facility, and staff records.
-3. Sign out and sign in as the **Valley Clinician**; check restricted administration access.
-4. Sign in as the **Blue Ridge Organization Owner**; confirm both Blue Ridge facilities appear, switching between them works, and Valley records are not visible.
-5. Sign in as the **Blue Ridge Treatment Center Facility Owner**; verify administration and ordinary treatment access to that facility, but not Northern Virginia Counseling Center.
-6. Sign in as the **Blue Ridge Treatment Center Facility Admin**; verify facility administrative access, but no treatment access without a separate clinical role.
-7. Repeat the facility Owner/Admin checks using the **Northern Virginia Counseling Center** accounts; confirm the reverse cross-facility restriction.
-8. Sign in as the **Blue Ridge Clinician**; confirm assigned client access and restricted client-administration privileges.
-9. Test an **inactive user** or **inactive organization**; access should be denied without revealing confidential records.
-10. Test an invitation to a second organization using the **same central identity**; membership, not a duplicate login account, should be added.
+1. Sign in as **WayAlong PlatformAdmin** and review Organization Management.
+2. Sign out and sign in as **ValleyYouthServices Owner**; check Valley-only user, facility, and staff records.
+3. Sign out and sign in as **ValleyYouthServices Clinician**; check restricted administration access.
+4. Sign in as **BlueRidge Owner**; confirm both Blue Ridge facilities appear, switching between them works, and Valley records are not visible.
+5. Sign in as **BlueRidgeTreatment Owner**; verify administration and ordinary treatment access to that facility, but not Northern Virginia Counseling Center.
+6. Sign in as **BlueRidgeTreatment Admin**; verify facility administrative access, but no treatment access without a separate clinical role; confirm assigning Facility Owner status is blocked.
+7. Repeat the facility Owner/Admin checks using **NorthernVirginiaCounseling Owner** and **NorthernVirginiaCounseling Admin**; confirm the reverse cross-facility restriction.
+8. Sign in as **BlueRidgeTreatment Clinician**; confirm assigned client access and restricted client-administration privileges.
+9. Sign in as **ValleyYouthServices Staff** and verify ordinary Staff cannot add/remove staff or modify roles and permissions.
+10. Test an **inactive user** or **inactive organization**; access should be denied without revealing confidential records.
+11. Test an invitation to a second organization using the **same central identity**; membership, not a duplicate login account, should be added.
 
 ## Repository safety
 
