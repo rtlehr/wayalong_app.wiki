@@ -83,6 +83,49 @@ php artisan test tests/Feature/Seeders/BlueRidgeFacilityAccountsSeederTest.php
 
 **Note:** This document records what the development seeders are configured to create. It cannot confirm whether the accounts currently exist in your local database until you run the seeder or inspect your local records.
 
+## Additional permanent demo staff (Priority 3)
+
+These six fictional staff identities are defined in `app/Support/AdditionalDemoStaffFixtures.php` and created by `AdditionalDemoStaffSeeder`. They are intended for repeatable staff-lifecycle, role, and facility-assignment testing. All have **active organization memberships**. Their real access is determined by memberships, assignments, and effective permissions—not their display names.
+
+| Organization | Display name | Email | Organization role | Initial facility assignment | Facility role |
+| --- | --- | --- | --- | --- | --- |
+| Blue Ridge Behavioral Health | Casey Morgan (Demo Clinician) | `dev.ridge.demo.casey@wayalong.test` | Clinician | Blue Ridge Treatment Center (`BR-TREAT`) | Clinician |
+| Blue Ridge Behavioral Health | Jamie Carter (Demo Staff) | `dev.ridge.demo.jamie@wayalong.test` | Staff | Northern Virginia Counseling Center (`NOVA`) | Staff |
+| Valley Youth Services | Taylor Reed (Demo Clinician) | `dev.valley.demo.taylor@wayalong.test` | Clinician | Winchester Residential (`WIN-RES`) | Clinician |
+| Valley Youth Services | Alex Parker (Demo Staff) | `dev.valley.demo.alex@wayalong.test` | Staff | Shenandoah Outpatient (`SHEN-OUT`) | Staff |
+| Blue Ridge Behavioral Health | Jordan Ellis (Demo Unassigned) | `dev.ridge.demo.jordan@wayalong.test` | Staff | **None** | — |
+| Valley Youth Services | Riley Brooks (Demo Unassigned) | `dev.valley.demo.riley@wayalong.test` | Staff | **None** | — |
+
+**Logins:** Blue Ridge users: http://127.0.0.1:8000/login/blue-ridge-behavioral-health ; Valley Youth users: http://127.0.0.1:8000/login/valley-youth-services . Newly created identities use the development default password described above unless `WAYALONG_SEED_PASSWORD` is configured. Existing identities keep their passwords.
+
+**Install/create the fixture accounts (local/testing only):**
+
+```powershell
+php artisan db:seed --class=AdditionalDemoStaffSeeder
+```
+
+This seeder creates missing demo identities and adds their configured organization memberships and facility assignments. It does not overwrite existing identity passwords. Re-running it is intended to avoid duplicate accounts. It requires the target organizations and facilities to exist.
+
+**Restore the six staff members to their intended test assignments:**
+
+```powershell
+php artisan wayalong:dev-reset-staff
+php artisan wayalong:dev-reset-staff --apply
+```
+
+The first command previews the reset; `--apply` performs it. The development reset command includes these six permanent fixtures along with the original demo accounts. For these six accounts, it restores the configured organization role and exact intended facility assignments; temporary facility assignments on **Jordan** or **Riley** are removed, leaving them unassigned. It does not delete identities or reset passwords, and preserves unrelated organization memberships. Individual permission Allow/Deny overrides are **not** reset.
+
+**Automated tests:**
+
+```powershell
+php artisan test tests/Feature/Authorization/AdditionalDemoStaffSeederTest.php
+php artisan test tests/Feature/Authorization/DevelopmentStaffResetCommandTest.php
+```
+
+**Useful manual scenarios:** Move Jordan or Riley temporarily into a facility, modify a fixture staff role, deactivate/reactivate a membership, and verify permitted/denied management actions. Use the reset command afterward to return the six fixture accounts to their intended baseline. Session revocation and lifecycle behavior should be verified independently.
+
+**Note:** These are configured fixture definitions, not confirmation that they currently exist in the local database. Run the seeder and inspect the roster to verify.
+
 ## Apply development display-name updates
 
 After installing the development display-name seeder, use this command to update the **names of existing demo accounts** without intentionally changing their emails, passwords, organization memberships, facility assignments, or permissions:
